@@ -16,3 +16,9 @@ dependencies = [
 
 [tool.vercel]
 entrypoint = "scripts.server:app"
+
+[tool.pyright]
+pythonVersion = "3.10"
+venvPath = "."
+extraPaths = ["."]
+

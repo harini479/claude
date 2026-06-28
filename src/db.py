@@ -146,7 +146,7 @@ def search_folder_summaries(
         "query_embedding": query_embedding,
         "match_count": top_k,
     }).execute()
-    return result.data
+    return result.data  # type: ignore
 
 
 def search_doc_summaries(
@@ -160,7 +160,7 @@ def search_doc_summaries(
         "filter_folder_paths": folder_paths,
         "match_count": top_k,
     }).execute()
-    return result.data
+    return result.data  # type: ignore
 
 
 def search_chunks(
@@ -174,7 +174,7 @@ def search_chunks(
         "filter_file_paths": file_paths,
         "match_count": top_k,
     }).execute()
-    return result.data
+    return result.data  # type: ignore
 
 
 # ── Search operations (Multi-Node) ───────────────────────────────────────────
@@ -190,7 +190,7 @@ def search_folder_summaries_multi(
         "nodes": nodes,
         "match_count": top_k,
     }).execute()
-    return result.data
+    return result.data  # type: ignore
 
 
 def search_doc_summaries_multi(
@@ -206,7 +206,7 @@ def search_doc_summaries_multi(
         "filter_folder_paths": folder_paths,
         "match_count": top_k,
     }).execute()
-    return result.data
+    return result.data  # type: ignore
 
 
 def search_chunks_multi(
@@ -222,7 +222,7 @@ def search_chunks_multi(
         "filter_file_paths": file_paths,
         "match_count": top_k,
     }).execute()
-    return result.data
+    return result.data  # type: ignore
 
 
 # ── Utility ──────────────────────────────────────────────────────────────────
@@ -246,9 +246,79 @@ def get_table_counts(node: Optional[str] = None) -> Dict[str, int]:
     client = _get_client()
     counts = {}
     for table in ALL_TABLES:
-        query = client.table(table).select("id", count="exact")
+        query = client.table(table).select("id", count="exact")  # type: ignore
         if node:
             query = query.eq("node", node)
         result = query.execute()
         counts[table] = result.count or 0
     return counts
+
+
+import uuid
+from datetime import datetime, timezone
+
+# ── In-Memory Mock for Bypassed Auth ─────────────────────────────────────────
+_mock_chats = {}
+_mock_messages = {}
+
+# ── Chat & Message Operations ────────────────────────────────────────────────
+
+def create_chat(user_id: str, title: str = "New Chat") -> Dict[str, Any]:
+    """Create a new chat session for a user."""
+    if user_id == "00000000-0000-0000-0000-000000000000":
+        chat_id = str(uuid.uuid4())
+        chat = {"id": chat_id, "user_id": user_id, "title": title, "created_at": datetime.now(timezone.utc).isoformat()}
+        _mock_chats[chat_id] = chat
+        _mock_messages[chat_id] = []
+        return chat
+
+    client = _get_client()
+    result = client.table("hrag_chats").insert({
+        "user_id": user_id,
+        "title": title
+    }).execute()
+    return result.data[0] if result.data else {}  # type: ignore
+
+
+def get_user_chats(user_id: str) -> List[Dict[str, Any]]:
+    """Retrieve all chats for a specific user."""
+    if user_id == "00000000-0000-0000-0000-000000000000":
+        return sorted(list(_mock_chats.values()), key=lambda x: x["created_at"], reverse=True)
+
+    client = _get_client()
+    result = client.table("hrag_chats").select("*").eq("user_id", user_id).order("created_at", desc=True).execute()
+    return result.data  # type: ignore
+
+
+def add_message(chat_id: str, role: str, content: str, sources: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """Add a message to a chat session."""
+    if chat_id in _mock_chats:
+        msg = {
+            "id": str(uuid.uuid4()),
+            "chat_id": chat_id,
+            "role": role,
+            "content": content,
+            "sources": sources,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        _mock_messages[chat_id].append(msg)
+        return msg
+
+    client = _get_client()
+    result = client.table("hrag_messages").insert({
+        "chat_id": chat_id,
+        "role": role,
+        "content": content,
+        "sources": sources
+    }).execute()
+    return result.data[0] if result.data else {}  # type: ignore
+
+
+def get_chat_messages(chat_id: str) -> List[Dict[str, Any]]:
+    """Retrieve all messages for a specific chat session."""
+    if chat_id in _mock_chats:
+        return _mock_messages[chat_id]
+
+    client = _get_client()
+    result = client.table("hrag_messages").select("*").eq("chat_id", chat_id).order("created_at").execute()
+    return result.data  # type: ignore

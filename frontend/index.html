@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
     <div class="app">
         <!-- Sidebar -->
         <aside class="sidebar">
@@ -24,7 +25,21 @@
                     </div>
                     <span class="logo-text">H-RAG</span>
                 </div>
-                <p class="sidebar-subtitle">Anthropic Knowledge Base</p>
+                <button class="new-chat-btn" onclick="startNewChat()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    New Chat
+                </button>
+            </div>
+
+            <!-- Chat History Section -->
+            <div class="sidebar-section flex-1">
+                <h3 class="sidebar-label">Recent Chats</h3>
+                <div class="chat-list" id="chatList">
+                    <!-- Chats will be populated here -->
+                </div>
             </div>
 
             <!-- System Prompt Section -->
@@ -54,48 +69,6 @@
                 </div>
             </div>
 
-            <div class="sidebar-section">
-                <h3 class="sidebar-label">How it works</h3>
-                <div class="info-card">
-                    <div class="info-step">
-                        <span class="step-num">1</span>
-                        <span class="step-text">Search folder summaries</span>
-                    </div>
-                    <div class="info-step">
-                        <span class="step-num">2</span>
-                        <span class="step-text">Drill into relevant docs</span>
-                    </div>
-                    <div class="info-step">
-                        <span class="step-num">3</span>
-                        <span class="step-text">Retrieve precise chunks</span>
-                    </div>
-                    <div class="info-step">
-                        <span class="step-num">4</span>
-                        <span class="step-text">Generate cited answer</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="sidebar-section">
-                <h3 class="sidebar-label">Try asking</h3>
-                <div class="suggestion-chips">
-                    <button class="chip" onclick="askSuggestion(this)">What is MCP?</button>
-                    <button class="chip" onclick="askSuggestion(this)">How does tool use work with Claude?</button>
-                    <button class="chip" onclick="askSuggestion(this)">Explain RAG and Agentic Search</button>
-                    <button class="chip" onclick="askSuggestion(this)">What are Claude Code skills?</button>
-                    <button class="chip" onclick="askSuggestion(this)">How to do prompt engineering?</button>
-                </div>
-            </div>
-
-            <div class="sidebar-footer">
-                <div class="stats" id="stats">
-                    <span class="stat">920 chunks</span>
-                    <span class="stat-sep">&middot;</span>
-                    <span class="stat">13 docs</span>
-                    <span class="stat-sep">&middot;</span>
-                    <span class="stat">3 folders</span>
-                </div>
-            </div>
         </aside>
 
         <!-- Main Chat Area -->
@@ -121,15 +94,29 @@
                     </div>
                     <h1>Ask anything about Anthropic</h1>
                     <p>Powered by Hierarchical RAG — searches through folder summaries, document summaries, then precise chunks to find the best answer.</p>
+                    <div class="suggestion-chips main-chips">
+                        <button class="chip" onclick="askSuggestion(this)">What is MCP?</button>
+                        <button class="chip" onclick="askSuggestion(this)">How does tool use work?</button>
+                        <button class="chip" onclick="askSuggestion(this)">Explain RAG</button>
+                    </div>
                 </div>
             </div>
 
             <div class="chat-input-area">
+                <div class="image-preview-strip" id="imagePreviewStrip"></div>
                 <form id="chatForm" class="chat-form" onsubmit="handleSubmit(event)">
+                    <input type="file" id="imageInput" accept="image/*" multiple hidden>
                     <div class="input-wrapper">
+                        <button type="button" class="image-upload-btn" onclick="document.getElementById('imageInput').click()" title="Upload MCQ image(s)">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                                <circle cx="8.5" cy="8.5" r="1.5"/>
+                                <polyline points="21 15 16 10 5 21"/>
+                            </svg>
+                        </button>
                         <textarea
                             id="queryInput"
-                            placeholder="Ask a question about Claude, MCP, tools, prompts..."
+                            placeholder="Ask a question or upload MCQ image(s)..."
                             rows="1"
                             autofocus
                         ></textarea>
